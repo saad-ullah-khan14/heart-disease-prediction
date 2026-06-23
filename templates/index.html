@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy:    #0f1f3d;
+            --navy2:   #162447;
+            --red:     #e63946;
+            --red-soft:#ff6b6b;
+            --white:   #ffffff;
+            --offwhite:#f4f7fb;
+            --gray:    #8a95a5;
+            --border:  #dce4ef;
+            --card:    #ffffff;
+            --shadow:  0 4px 24px rgba(15,31,61,0.10);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--offwhite);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ── HEADER ── */
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+            padding: 48px 24px 56px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            width: 340px; height: 340px;
+            border-radius: 50%;
+            background: rgba(230,57,70,0.10);
+            top: -100px; right: -80px;
+        }
+        header::after {
+            content: '';
+            position: absolute;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: rgba(230,57,70,0.07);
+            bottom: -60px; left: -40px;
+        }
+
+        .pulse-icon {
+            font-size: 48px;
+            animation: pulse 1.8s ease-in-out infinite;
+            display: block;
+            margin-bottom: 12px;
+        }
+        @keyframes pulse {
+            0%,100% { transform: scale(1); }
+            50%      { transform: scale(1.13); }
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            color: var(--white);
+            letter-spacing: -0.5px;
+        }
+        header p {
+            margin-top: 10px;
+            color: rgba(255,255,255,0.60);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        /* ── MAIN CARD ── */
+        .container {
+            width: 100%;
+            max-width: 780px;
+            padding: 0 20px 60px;
+            margin-top: -28px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 40px 40px 36px;
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 20px;
+        }
+
+        /* ── GRID ── */
+        .fields-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 24px;
+        }
+        @media (max-width: 560px) {
+            .fields-grid { grid-template-columns: 1fr; }
+            .card { padding: 28px 20px; }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .field label .ico { font-size: 1rem; }
+
+        .hint {
+            font-size: 0.72rem;
+            color: var(--gray);
+            margin-top: -4px;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--navy);
+            background: var(--offwhite);
+            transition: border-color .2s, box-shadow .2s;
+            outline: none;
+            appearance: none;
+        }
+        .field input:focus, .field select:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(230,57,70,0.10);
+            background: #fff;
+        }
+
+        /* select arrow */
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: '▾';
+            position: absolute;
+            right: 13px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            pointer-events: none;
+            font-size: 0.85rem;
+        }
+        .select-wrap select { padding-right: 32px; cursor: pointer; }
+
+        /* ── DIVIDER ── */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 28px 0;
+        }
+
+        /* ── SUBMIT ── */
+        .btn-predict {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--red) 0%, #c0392b 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            transition: opacity .2s, transform .15s;
+            box-shadow: 0 6px 20px rgba(230,57,70,0.30);
+        }
+        .btn-predict:hover  { opacity: 0.92; transform: translateY(-1px); }
+        .btn-predict:active { transform: translateY(0); }
+
+        /* ── RESULT BOX ── */
+        .result-box {
+            margin-top: 24px;
+            border-radius: 14px;
+            padding: 22px 26px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-align: center;
+            animation: fadeUp .4s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(10px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .result-box.danger {
+            background: #fff0f1;
+            border: 2px solid var(--red);
+            color: var(--red);
+        }
+        .result-box.safe {
+            background: #edfaf3;
+            border: 2px solid #27ae60;
+            color: #1e8449;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: var(--gray);
+            text-align: center;
+            padding-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <span class="pulse-icon">❤️</span>
+    <h1>Heart Disease Predictor</h1>
+    <p>Enter your clinical values below to assess cardiovascular risk</p>
+</header>
+
+<div class="container">
+    <div class="card">
+        <p class="section-label">Patient Information</p>
+
+        <form action="/predict" method="POST">
+            <div class="fields-grid">
+
+                <div class="field">
+                    <label><span class="ico">🎂</span> Age</label>
+                    <p class="hint">Years (e.g. 45)</p>
+                    <input type="number" name="age" placeholder="e.g. 45" min="1" max="120" required>
+                </div>
+
+                <div class="field">
+                    <label><span class="ico">🧬</span> Sex</label>
+                    <p class="hint">Biological sex</p>
+                    <div class="select-wrap">
+                        <select name="sex" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Male</option>
+                            <option value="0">Female</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label><span class="ico">🫀</span> Chest Pain Type</label>
+                    <p class="hint">0 = Typical angina → 3 = Asymptomatic</p>
+                    <div class="select-wrap">
+                        <select name="chest_pain" required>
+                            <option value="" disabled selected>Select type</option>
+                            <option value="0">0 — Typical Angina</option>
+                            <option value="1">1 — Atypical Angina</option>
+                            <option value="2">2 — Non-anginal Pain</option>
+                            <option value="3">3 — Asymptomatic</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label><span class="ico">🩺</span> Blood Pressure</label>
+                    <p class="hint">Resting BP in mm Hg</p>
+                    <input type="number" name="blood_pressure" placeholder="e.g. 120" required>
+                </div>
+
+                <div class="field">
+                    <label><span class="ico">🧪</span> Cholesterol</label>
+                    <p class="hint">Serum cholesterol in mg/dl</p>
+                    <input type="number" name="cholesterol" placeholder="e.g. 200" required>
+                </div>
+
+                <div class="field">
+                    <label><span class="ico">🍬</span> Blood Sugar</label>
+                    <p class="hint">Fasting blood sugar > 120 mg/dl?</p>
+                    <div class="select-wrap">
+                        <select name="blood_sugar" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes (&gt;120 mg/dl)</option>
+                            <option value="0">No (≤120 mg/dl)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label><span class="ico">💓</span> Max Heart Rate</label>
+                    <p class="hint">Maximum beats per minute</p>
+                    <input type="number" name="max_heart_rate" placeholder="e.g. 150" required>
+                </div>
+
+                <div class="field">
+                    <label><span class="ico">🏃</span> Exercise Angina</label>
+                    <p class="hint">Chest pain during exercise?</p>
+                    <div class="select-wrap">
+                        <select name="exercise_angina" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="divider"></div>
+
+            <button type="submit" class="btn-predict">🔍 Predict Risk</button>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result-box {% if 'No Heart' in prediction_text %}safe{% else %}danger{% endif %}">
+            {{ prediction_text }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<footer>For educational purposes only — not a substitute for medical advice.</footer>
+
+</body>
+</html>
